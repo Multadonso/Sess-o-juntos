@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Crie uma sala e assista vídeos sincronizados com seus amigos.">
+<meta name="theme-color" content="#0e0d12">
+<title>Sessão Juntos</title>
+<script>try{const t=localStorage.getItem('sj-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.6M4 4v4.6h4.6"/><text x="12" y="15.5" font-size="7.5" text-anchor="middle" stroke="none" fill="currentColor" font-family="sans-serif" font-weight="700">10</text></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.6M20 4v4.6h-4.6"/><text x="12" y="15.5" font-size="7.5" text-anchor="middle" stroke="none" fill="currentColor" font-family="sans-serif" font-weight="700">10</text></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h11"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M10 12v5l4-2.5z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<section id="home">
+  <div class="home-in">
+    <div class="brand"><span class="logo"><svg class="ic"><use href="#i-play"/></svg></span>Sessão Juntos</div>
+    <div class="hero">
+      <div>
+        <h1>Assista junto, no mesmo segundo, de qualquer lugar.</h1>
+        <p>Crie uma sala, mande o código para os amigos e todo mundo vê o mesmo vídeo ao mesmo tempo. Quem cria a sala comanda o play e a pausa. Cada pessoa cuida do próprio volume.</p>
+        <div class="screen" aria-hidden="true"><div class="play"><i><svg class="ic"><use href="#i-play"/></svg></i></div><div class="heads"><span></span><span></span><span></span><span></span><span></span></div></div>
+      </div>
+      <div class="cards">
+        <form class="card" id="f-join" autocomplete="off" novalidate>
+          <h2>Entrar numa sala</h2>
+          <label for="code-in">Código da sala</label>
+          <input class="field" id="code-in" maxlength="6" placeholder="ABC123" autocapitalize="characters" spellcheck="false">
+          <label for="name-j">Seu nome</label>
+          <input class="field" id="name-j" maxlength="24" placeholder="Como os amigos vão te ver" autocomplete="nickname">
+          <button class="btn" type="submit" id="btn-join">Entrar na sala</button>
+          <p class="err" id="err-j" role="alert"></p>
+        </form>
+        <div class="or">ou</div>
+        <form class="card" id="f-create" novalidate>
+          <h2>Criar uma sala</h2>
+          <label for="name-c">Seu nome</label>
+          <input class="field" id="name-c" maxlength="24" placeholder="Como os amigos vão te ver" autocomplete="nickname">
+          <button class="btn" type="submit" id="btn-create">Criar sala</button>
+          <p class="err" id="err-c" role="alert"></p>
+        </form>
+      </div>
+    </div>
+    <details class="faq">
+      <summary>O que dá para assistir?</summary>
+      <p>Vídeos do YouTube, links diretos de vídeo (.mp4, .webm, .m3u8 e links do Dropbox) e arquivos de vídeo do seu computador, transmitidos ao vivo para a sala. Netflix, Prime Video, Disney+ e outros serviços pagos não funcionam, porque eles bloqueiam a reprodução fora do próprio site.</p>
+    </details>
+  </div>
+</section>
+
+<section id="room" class="hide">
+  <header class="top">
+    <div class="brand hide-sm"><span class="logo"><svg class="ic"><use href="#i-play"/></svg></span></div>
+    <div class="chip" title="Código da sala"><span class="code" id="r-code">------</span><button class="btn ghost sm icon" id="copy-code" type="button" aria-label="Copiar código"><svg class="ic"><use href="#i-copy"/></svg></button></div>
+    <button class="btn ghost sm" id="share" type="button"><svg class="ic"><use href="#i-share"/></svg><span class="hide-sm">Convidar</span></button>
+    <span class="pill" id="role">Convidado</span>
+    <span class="grow"></span>
+    <span class="pill" id="net"><span class="dot" id="net-dot"></span><span id="net-txt">Conectando…</span></span>
+    <button class="btn ghost sm icon" id="theme" type="button" aria-label="Alternar tema claro e escuro"><svg class="ic"><use href="#i-sun"/></svg></button>
+    <button class="btn ghost sm" id="leave" type="button"><svg class="ic"><use href="#i-out"/></svg><span class="hide-sm">Sair</span></button>
+  </header>
+
+  <div class="layout">
+    <main class="col">
+      <div id="player">
+        <div id="stage">
+          <div class="yt"><div id="yt"></div></div>
+          <video id="vid" playsinline preload="auto" class="hide"></video>
+          <div class="layer" id="shield" aria-hidden="true"></div>
+          <div class="layer" id="empty"><div><h2>A sessão ainda não começou</h2><p id="empty-msg">Esperando o anfitrião escolher um vídeo.</p></div></div>
+          <div class="layer hide" id="spinner"><i></i></div>
+          <div class="layer hide" id="tap" role="button" tabindex="0"><div><i><svg class="ic"><use href="#i-play"/></svg></i>Toque para assistir com som</div></div>
+          <div class="layer" id="flash" aria-live="polite"><span></span></div>
+        </div>
+        <div class="ctrl">
+          <button class="btn ghost icon host-only" id="back" type="button" aria-label="Voltar 10 segundos"><svg class="ic"><use href="#i-back"/></svg></button>
+          <button class="btn icon host-only" id="play" type="button" aria-label="Tocar"><svg class="ic" style="fill:currentColor"><use href="#i-play"/></svg></button>
+          <button class="btn ghost icon host-only" id="fwd" type="button" aria-label="Avançar 10 segundos"><svg class="ic"><use href="#i-fwd"/></svg></button>
+          <div class="seekrow"><span class="time" id="t-cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição do vídeo"><span class="time" id="t-dur">0:00</span></div>
+          <div class="vol"><button class="btn ghost icon" id="mute" type="button" aria-label="Silenciar"><svg class="ic"><use href="#i-vol"/></svg></button><input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume"></div>
+          <button class="btn ghost icon guest-only" id="resync" type="button" aria-label="Sincronizar de novo" title="Sincronizar de novo"><svg class="ic"><use href="#i-sync"/></svg></button>
+          <button class="btn ghost icon" id="fs" type="button" aria-label="Tela cheia"><svg class="ic"><use href="#i-full"/></svg></button>
+        </div>
+      </div>
+      <div class="lockmsg guest-only"><svg class="ic"><use href="#i-lock"/></svg>Só o anfitrião pode pausar, continuar ou pular partes. O volume é só seu.</div>
+      <div class="now"><h3 id="now-title">Nenhum vídeo ainda</h3><span class="pill" id="now-by" hidden></span></div>
+
+      <form class="box host-only" id="pick" novalidate>
+        <h2>Escolher o que assistir</h2>
+        <div class="row">
+          <input class="field" id="url" placeholder="Cole o link do YouTube ou de um vídeo" autocomplete="off" spellcheck="false">
+          <button class="btn" type="submit">Passar agora</button>
+        </div>
+        <div class="row">
+          <input class="field" id="q" placeholder="Pesquisar no YouTube" autocomplete="off">
+          <a class="btn ghost" id="q-go" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-search"/></svg>Buscar</a>
+        </div>
+        <p class="muted" style="margin:0">A busca abre o YouTube em outra aba. Copie o link do vídeo escolhido e cole acima.</p>
+        <label class="drop" id="drop"><svg class="ic"><use href="#i-file"/></svg><span>Escolha ou arraste um vídeo do computador para transmitir</span><input type="file" id="file" accept="video/*" hidden></label>
+        <p class="err" id="err-p" role="alert"></p>
+      </form>
+    </main>
+
+    <aside class="side">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" data-pane="p-chat" type="button">Chat</button>
+        <button class="tab" role="tab" aria-selected="false" data-pane="p-people" type="button">Pessoas <span class="n" id="count">1</span></button>
+        <button class="tab" role="tab" aria-selected="false" data-pane="p-hist" type="button">Histórico</button>
+      </div>
+      <div class="pane on" id="p-chat"><div id="chatlog" aria-live="polite"></div></div>
+      <div class="pane" id="p-people"><ul class="people" id="people"></ul></div>
+      <div class="pane" id="p-hist"><ul class="hist" id="hist"></ul></div>
+      <form class="chatform" id="chat" autocomplete="off">
+        <input class="field" id="msg" maxlength="300" placeholder="Escreva uma mensagem" aria-label="Mensagem">
+        <button class="btn icon" type="submit" aria-label="Enviar"><svg class="ic"><use href="#i-send"/></svg></button>
+      </form>
+    </aside>
+  </div>
+</section>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="js/util.js"></script>
+<script src="js/player.js"></script>
+<script src="js/net.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
