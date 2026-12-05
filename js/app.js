@@ -48,7 +48,8 @@ function onPlayer(ev, data) {
   if (['ready', 'play', 'pause', 'ended', 'seeked'].includes(ev)) $('#spinner').classList.add('hide');
   if (ev === 'error') {
     $('#spinner').classList.add('hide');
-    const msg = S.src && S.src.kind === 'yt' ? 'O dono deste vídeo não permite que ele toque fora do YouTube.' : 'Não foi possível abrir este vídeo. O link precisa apontar direto para um arquivo de vídeo.';
+    const k = S.src && S.src.kind;
+    const msg = k === 'yt' ? 'O dono deste vídeo não permite que ele toque fora do YouTube.' : SJ.KIND_LABEL[k] && !['url', 'file'].includes(k) ? 'Este vídeo do ' + SJ.KIND_LABEL[k] + ' não pode ser tocado aqui (pode ser privado ou bloqueado para outros sites).' : S.src && /drive\.usercontent/.test(S.src.url || '') ? 'Não foi possível abrir o vídeo do Drive. Confira se ele está compartilhado como "Qualquer pessoa com o link".' : 'Não foi possível abrir este vídeo. O link precisa apontar direto para um arquivo de vídeo.';
     if (S.role === 'host') { $('#err-p').textContent = msg; } else flash(msg);
     return;
   }
@@ -57,7 +58,7 @@ function onPlayer(ev, data) {
     else { S.wantPlay = false; hostSend(null); toast('O navegador bloqueou o som automático. Aperte tocar.'); }
     return;
   }
-  if (ev === 'title' && S.role === 'host' && S.src && S.src.kind === 'yt' && S.src.title !== data) {
+  if (ev === 'title' && S.role === 'host' && S.src && !['url', 'file'].includes(S.src.kind) && typeof data === 'string' && S.src.title !== data) {
     S.src.title = SJ.cleanText(data, 140); setNow(); addHist(S.src); hostSend(null); return;
   }
   if (S.role === 'host') {
@@ -70,7 +71,7 @@ function onPlayer(ev, data) {
 }
 
 /* ---------- anfitrião ---------- */
-function pubSrc() { if (!S.src) return null; const s = { kind: S.src.kind, title: S.src.title }; if (s.kind === 'yt') s.id = S.src.id; else if (s.kind === 'url') s.url = S.src.url; else s.fid = S.src.fid; return s; }
+const pubSrc = () => SJ.pubSrc(S.src);
 function stateMsg(act) {
   const ended = player.ended;
   return {
@@ -236,7 +237,7 @@ function correct(force) {
   if (t.playing && !player.isPlaying() && !player.buffering) player.play();
   if (!t.playing && (player.isPlaying() || player.buffering)) player.pause();
   const target = project(), diff = target - player.time(), now = Date.now();
-  if (player.kind === 'yt') {
+  if (player.kind !== 'url' && player.kind !== 'local') {
     if (Math.abs(diff) > (t.playing ? 0.7 : 0.3) && (force || now > S.cool)) { player.seek(target + (t.adv ? 0.25 : 0)); S.cool = now + 2500; }
     return;
   }
@@ -316,7 +317,7 @@ function addHist(src) {
   const list = [Object.assign(pubSrcOf(src), { at: Date.now() }), ...store.get('sj-hist', []).filter(x => SJ.srcKey(x) !== key)].slice(0, 15);
   store.set('sj-hist', list); renderHist();
 }
-function pubSrcOf(s) { const o = { kind: s.kind, title: s.title }; if (s.kind === 'yt') o.id = s.id; else if (s.kind === 'url') o.url = s.url; return o; }
+const pubSrcOf = SJ.pubSrc;
 function renderHist() {
   const ul = $('#hist');
   const list = S.role === 'host' ? store.get('sj-hist', []).map(SJ.validSrc).filter(Boolean) : S.sessionHist;
@@ -324,7 +325,7 @@ function renderHist() {
   ul.replaceChildren(...list.map(s => {
     const li = document.createElement('li');
     const t = document.createElement('span'); t.className = 't'; t.textContent = s.title;
-    const k = document.createElement('span'); k.className = 'k'; k.textContent = s.kind === 'yt' ? 'YouTube' : s.kind === 'url' ? 'Link' : 'Arquivo';
+    const k = document.createElement('span'); k.className = 'k'; k.textContent = SJ.KIND_LABEL[s.kind] || 'Link';
     li.append(t, k);
     if (S.role === 'host') { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = 'Passar'; b.onclick = () => hostLoad(s); li.append(b); }
     return li;
@@ -415,6 +416,7 @@ $('#pick').addEventListener('submit', e => {
   const raw = $('#url').value.trim();
   if (!raw) { $('#err-p').textContent = 'Cole um link primeiro.'; return; }
   const s = SJ.parseLink(raw);
+  if (s === 'twitch-live') { $('#err-p').textContent = 'Transmissões ao vivo da Twitch não dá para sincronizar. Use o link de um vídeo gravado (twitch.tv/videos/...).'; return; }
   if (!s) { $('#err-p').textContent = 'Esse link não é válido. Cole o endereço completo, começando com https://'; return; }
   const start = s.start || 0; delete s.start;
   hostLoad(s, start); $('#url').value = '';

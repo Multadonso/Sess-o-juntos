@@ -8,7 +8,7 @@ SJ.Player = class {
     this.hls = null; this.blob = ''; this.vol = 80; this.muted = false; this.ended = false; this.buffering = false;
     const fwd = { play: 'play', pause: 'pause', seeked: 'seeked', ended: 'ended', waiting: 'buffering', playing: 'ready', canplay: 'ready', error: 'error' };
     for (const [ev, out] of Object.entries(fwd)) video.addEventListener(ev, () => {
-      if (this.kind === 'yt' || !this.kind) return;
+      if (this.kind === 'yt' || SJ.EXT[this.kind] || !this.kind) return;
       if (ev === 'error' && !video.getAttribute('src') && !video.srcObject) return;
       this.buffering = ev === 'waiting';
       if (ev === 'ended') this.ended = true; else if (ev === 'play') this.ended = false;
@@ -38,8 +38,19 @@ SJ.Player = class {
     const start = Math.max(0, opts.start || 0), autoplay = !!opts.autoplay;
     this.ended = false; this.buffering = true;
     const box = this.v.parentElement.querySelector('.yt');
-    if (!src) { this.kind = null; this._resetHtml(); if (this.ytReady) this.yt.stopVideo(); box.style.visibility = 'hidden'; this.v.classList.add('hide'); return; }
+    const extBox = this.v.parentElement.querySelector('.ext');
+    if (!src) { this.kind = null; this._resetHtml(); this._dropExt(extBox); if (this.ytReady) this.yt.stopVideo(); box.style.visibility = 'hidden'; this.v.classList.add('hide'); return; }
     this.kind = src.kind === 'file' ? (src.blob ? 'local' : 'stream') : src.kind;
+
+    if (SJ.EXT[this.kind]) {
+      this._resetHtml(); this.v.classList.add('hide'); box.style.visibility = 'hidden';
+      if (this.ytReady) this.yt.stopVideo();
+      if (!this.ext || this.ext.kind !== this.kind) { this._dropExt(extBox); this.ext = new SJ.EXT[this.kind](extBox, (ev, d) => { if (SJ.EXT[this.kind] && this.ext && this.ext.kind === this.kind) this._extEvent(ev, d); }); this.ext.kind = this.kind; }
+      extBox.classList.remove('hide');
+      try { await this.ext.load(src, start, autoplay); this._applyVol(); } catch (e) { this.emit('error'); }
+      return;
+    }
+    this._dropExt(extBox);
 
     if (this.kind === 'yt') {
       this._resetHtml(); this.v.classList.add('hide'); box.style.visibility = 'visible';
@@ -67,6 +78,13 @@ SJ.Player = class {
     this._applyVol();
     if (start) v.addEventListener('loadedmetadata', () => { v.currentTime = start; }, { once: true });
     if (autoplay) this.play();
+  }
+
+  _dropExt(box) { if (this.ext) { try { this.ext.destroy(); } catch (e) {} this.ext = null; } box.replaceChildren(); box.classList.add('hide'); }
+  _extEvent(ev, d) {
+    if (ev === 'buffering') this.buffering = true; else if (ev !== 'title') this.buffering = false;
+    if (ev === 'ended') this.ended = true; else if (ev === 'play') this.ended = false;
+    this.emit(ev, d);
   }
 
   setStream(stream) {
@@ -112,28 +130,32 @@ SJ.Player = class {
   }
 
   play() {
+    if (this.ext && SJ.EXT[this.kind]) return this.ext.play();
     if (this.kind === 'yt') { if (this.ytReady) { this.yt.playVideo(); this._watchBlock(); } else if (this.ytPending) this.ytPending.autoplay = true; return; }
     if (!this.kind) return;
     const p = this.v.play();
     if (p) p.catch(e => { if (e && e.name === 'NotAllowedError') this.emit('blocked'); });
   }
   pause() {
+    if (this.ext && SJ.EXT[this.kind]) return this.ext.pause();
     if (this.kind === 'yt') { if (this.ytReady) this.yt.pauseVideo(); else if (this.ytPending) this.ytPending.autoplay = false; return; }
     if (this.kind) this.v.pause();
   }
   seek(t) {
     t = Math.max(0, t);
+    if (this.ext && SJ.EXT[this.kind]) return this.ext.seek(t);
     if (this.kind === 'yt') { if (this.ytReady) this.yt.seekTo(t, true); else if (this.ytPending) this.ytPending.start = t; }
     else if (this.kind === 'url' || this.kind === 'local') { const d = this.duration(); this.v.currentTime = d ? Math.min(t, d - 0.1) : t; }
   }
   rate(r) { if ((this.kind === 'url' || this.kind === 'local') && Math.abs(this.v.playbackRate - r) > 0.001) this.v.playbackRate = r; }
-  time() { if (this.kind === 'yt') return this.ytReady ? this.yt.getCurrentTime() || 0 : 0; return this.v.currentTime || 0; }
-  duration() { if (this.kind === 'yt') return this.ytReady ? this.yt.getDuration() || 0 : 0; const d = this.v.duration; return isFinite(d) ? d : 0; }
-  isPlaying() { if (this.kind === 'yt') return this.ytReady && this.yt.getPlayerState() === 1; return !!this.kind && !this.v.paused && !this.v.ended; }
-  ready() { return this.kind === 'yt' ? this.ytReady && !this.ytPending : this.v.readyState >= 1; }
+  time() { if (SJ.EXT[this.kind]) return this.ext ? this.ext.time() : 0; if (this.kind === 'yt') return this.ytReady ? this.yt.getCurrentTime() || 0 : 0; return this.v.currentTime || 0; }
+  duration() { if (SJ.EXT[this.kind]) return this.ext ? this.ext.duration() : 0; if (this.kind === 'yt') return this.ytReady ? this.yt.getDuration() || 0 : 0; const d = this.v.duration; return isFinite(d) ? d : 0; }
+  isPlaying() { if (SJ.EXT[this.kind]) return !!this.ext && this.ext.isPlaying(); if (this.kind === 'yt') return this.ytReady && this.yt.getPlayerState() === 1; return !!this.kind && !this.v.paused && !this.v.ended; }
+  ready() { if (SJ.EXT[this.kind]) return !!this.ext && this.ext.ready; return this.kind === 'yt' ? this.ytReady && !this.ytPending : this.v.readyState >= 1; }
   setVolume(vol, muted) { this.vol = vol; this.muted = muted; this._applyVol(); }
   _applyVol() {
     this.v.volume = this.vol / 100; this.v.muted = this.muted || this.vol === 0;
+    if (this.ext) this.ext.setVolume(this.vol, this.muted || this.vol === 0);
     if (this.ytReady) { this.yt.setVolume(this.vol); (this.muted || this.vol === 0) ? this.yt.mute() : this.yt.unMute(); }
   }
   captureStream() {

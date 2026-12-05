@@ -174,3 +174,4 @@ input[type=range]:disabled::-webkit-slider-thumb{background:#ffffff55}
 body:not(.is-host) .host-only{display:none!important}
 body.is-host .guest-only{display:none!important}
 [hidden]{display:none!important}
+#stage .ext,#stage .ext>div,#stage .ext iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}

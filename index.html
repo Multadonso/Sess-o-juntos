@@ -65,7 +65,7 @@
     </div>
     <details class="faq">
       <summary>O que dá para assistir?</summary>
-      <p>Vídeos do YouTube, links diretos de vídeo (.mp4, .webm, .m3u8 e links do Dropbox) e arquivos de vídeo do seu computador, transmitidos ao vivo para a sala. Netflix, Prime Video, Disney+ e outros serviços pagos não funcionam, porque eles bloqueiam a reprodução fora do próprio site.</p>
+      <p>Vídeos do YouTube, Vimeo, Dailymotion, vídeos gravados da Twitch, vídeos do Google Drive compartilhados por link, links diretos de vídeo (.mp4, .webm, .m3u8 e links do Dropbox) e arquivos de vídeo do seu computador, transmitidos ao vivo para a sala. Netflix, Prime Video, Disney+ e outros serviços pagos não funcionam, porque eles bloqueiam a reprodução fora do próprio site.</p>
     </details>
   </div>
 </section>
@@ -87,6 +87,7 @@
       <div id="player">
         <div id="stage">
           <div class="yt"><div id="yt"></div></div>
+          <div class="ext hide"></div>
           <video id="vid" playsinline preload="auto" class="hide"></video>
           <div class="layer" id="shield" aria-hidden="true"></div>
           <div class="layer" id="empty"><div><h2>A sessão ainda não começou</h2><p id="empty-msg">Esperando o anfitrião escolher um vídeo.</p></div></div>
@@ -110,7 +111,7 @@
       <form class="box host-only" id="pick" novalidate>
         <h2>Escolher o que assistir</h2>
         <div class="row">
-          <input class="field" id="url" placeholder="Cole o link do YouTube ou de um vídeo" autocomplete="off" spellcheck="false">
+          <input class="field" id="url" placeholder="Cole o link: YouTube, Vimeo, Twitch, Dailymotion, Drive ou vídeo" autocomplete="off" spellcheck="false">
           <button class="btn" type="submit">Passar agora</button>
         </div>
         <div class="row">
@@ -144,6 +145,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="js/util.js"></script>
+<script src="js/providers.js"></script>
 <script src="js/player.js"></script>
 <script src="js/net.js"></script>
 <script src="js/app.js"></script>

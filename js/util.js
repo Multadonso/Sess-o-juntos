@@ -39,12 +39,18 @@ SJ.limiter = (max, ms) => {
 };
 
 /* Fontes de vídeo: só estes formatos circulam pela rede. */
-SJ.srcKey = s => !s ? '' : s.kind === 'yt' ? 'yt:' + s.id : s.kind === 'url' ? 'url:' + s.url : 'file:' + s.fid;
+SJ.srcKey = s => !s ? '' : s.kind === 'url' ? 'url:' + s.url : s.kind === 'file' ? 'file:' + s.fid : s.kind + ':' + s.id;
+SJ.KIND_LABEL = { yt: 'YouTube', vimeo: 'Vimeo', twitch: 'Twitch', dm: 'Dailymotion', url: 'Link', file: 'Arquivo' };
+/* Copia só os campos públicos de uma fonte (sem o arquivo local). */
+SJ.pubSrc = s => { if (!s) return null; const o = { kind: s.kind, title: s.title }; if (s.kind === 'url') o.url = s.url; else if (s.kind === 'file') o.fid = s.fid; else o.id = s.id; if (s.h) o.h = s.h; return o; };
 SJ.validSrc = s => {
   if (s === null) return null;
   if (!s || typeof s !== 'object') return undefined;
   const title = SJ.cleanText(s.title, 140) || 'Vídeo';
   if (s.kind === 'yt' && typeof s.id === 'string' && /^[\w-]{11}$/.test(s.id)) return { kind: 'yt', id: s.id, title };
+  if (s.kind === 'vimeo' && typeof s.id === 'string' && /^\d{1,12}$/.test(s.id)) { const o = { kind: 'vimeo', id: s.id, title }; if (typeof s.h === 'string' && /^[0-9a-f]{6,20}$/i.test(s.h)) o.h = s.h; return o; }
+  if (s.kind === 'twitch' && typeof s.id === 'string' && /^\d{1,14}$/.test(s.id)) return { kind: 'twitch', id: s.id, title };
+  if (s.kind === 'dm' && typeof s.id === 'string' && /^[a-z0-9]{4,12}$/i.test(s.id)) return { kind: 'dm', id: s.id, title };
   if (s.kind === 'url' && typeof s.url === 'string' && s.url.length <= 2000 && /^https?:\/\//i.test(s.url)) return { kind: 'url', url: s.url, title };
   if (s.kind === 'file' && typeof s.fid === 'string' && /^[\w-]{1,24}$/.test(s.fid)) return { kind: 'file', fid: s.fid, title };
   return undefined;
@@ -62,6 +68,29 @@ SJ.parseLink = raw => {
     if (!/^[\w-]{11}$/.test(id)) return null;
     const t = parseInt(u.searchParams.get('t') || u.searchParams.get('start') || '0', 10) || 0;
     return { kind: 'yt', id, title: 'Vídeo do YouTube', start: t };
+  }
+  let m;
+  if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+    m = u.pathname.match(/^\/(?:video\/|channels\/[^/]+\/|groups\/[^/]+\/videos\/)?(\d{1,12})(?:\/([0-9a-f]{6,20}))?/i);
+    if (!m) return null;
+    const o = { kind: 'vimeo', id: m[1], title: 'Vídeo do Vimeo' }, h = m[2] || u.searchParams.get('h');
+    if (h && /^[0-9a-f]{6,20}$/i.test(h)) o.h = h;
+    return o;
+  }
+  if (host === 'twitch.tv' || host.endsWith('.twitch.tv')) {
+    m = u.pathname.match(/^\/videos\/(\d{1,14})/) || [null, u.searchParams.get('video') && u.searchParams.get('video').replace(/^v/, '')];
+    if (!m[1] || !/^\d{1,14}$/.test(m[1])) return 'twitch-live';
+    return { kind: 'twitch', id: m[1], title: 'Vídeo da Twitch' };
+  }
+  if (host === 'dailymotion.com' || host === 'dai.ly' || host.endsWith('.dailymotion.com')) {
+    m = host === 'dai.ly' ? u.pathname.match(/^\/([a-z0-9]{4,12})/i) : (u.pathname.match(/\/video\/([a-z0-9]{4,12})/i) || [null, u.searchParams.get('video')]);
+    if (!m || !m[1] || !/^[a-z0-9]{4,12}$/i.test(m[1])) return null;
+    return { kind: 'dm', id: m[1], title: 'Vídeo do Dailymotion' };
+  }
+  if (host === 'drive.google.com' || host === 'docs.google.com' || host === 'drive.usercontent.google.com') {
+    const id = (u.pathname.match(/\/d\/([\w-]{20,})/) || [])[1] || u.searchParams.get('id');
+    if (!id || !/^[\w-]{20,}$/.test(id)) return null;
+    return { kind: 'url', url: 'https://drive.usercontent.google.com/download?id=' + id + '&export=download&confirm=t', title: 'Vídeo do Google Drive' };
   }
   if (host.endsWith('dropbox.com')) { u.searchParams.delete('dl'); u.searchParams.set('raw', '1'); }
   let name = u.hostname;
